@@ -18,8 +18,7 @@ plot_multiple_genes <- function(vsd_dat, gene_list){
     as.data.frame() %>% 
     rownames_to_column(var = 'sample') %>% 
     tidyr::pivot_longer(!sample, names_to = 'gene', values_to = 'exp') %>% 
-    dplyr::left_join(gene_id_symbol, by = c('gene' = 'GENEID')) %>% 
-    ggplot(aes(x = sample, y = GENE_SYMBOL, fill = exp)) + 
+    ggplot(aes(x = sample, y = gene, fill = exp)) + 
     geom_tile() +
     theme_classic()+
     theme(axis.text.x = element_text(angle = 90)) + 
@@ -42,19 +41,18 @@ plot_multiple_genes_mean <- function(vsd_dat, gene_list){
     t() %>% 
     as.data.frame() %>% 
     rownames_to_column(var = 'sample') %>% 
-    tidyr::pivot_longer(!sample, names_to = 'gene', values_to = 'exp') %>% 
-    dplyr::left_join(gene_id_symbol, by = c('gene' = 'GENEID')) 
+    tidyr::pivot_longer(!sample, names_to = 'gene', values_to = 'exp') 
     
   #Create column for treatment group
   plot_dat_formatted$group <- gsub('[0-9]+', '', plot_dat_formatted$sample)
   
   #Average expression levels across group
   plot_data_summarized <- plot_dat_formatted %>% 
-    dplyr::group_by(group, GENE_SYMBOL) %>% 
+    dplyr::group_by(group, gene) %>% 
     dplyr::summarise(mean_exp = mean(exp))
   
   #Plot
-  ggplot(plot_data_summarized, aes(x = group, y = GENE_SYMBOL, fill = mean_exp)) + 
+  ggplot(plot_data_summarized, aes(x = group, y = gene, fill = mean_exp)) + 
     geom_tile() +
     theme_classic()+
     theme(axis.text.x = element_text(angle = 90)) + 
@@ -63,16 +61,6 @@ plot_multiple_genes_mean <- function(vsd_dat, gene_list){
     xlab('')
 }
 
-
-
-#Get gene comp results gene from gene symbol
-get_gene_results <- function(res_dat, gene_list){
-  res_dat %>% 
-    as.data.frame() %>% 
-    rownames_to_column(var = 'GENEID') %>% 
-    dplyr::left_join(gene_id_symbol, by = 'GENEID') %>% 
-    dplyr::filter(GENEID %in% gene_list)
-}
 
 
 

@@ -16,7 +16,9 @@ colnames(tx_to_gene) = c('TXNAME', 'GENEID', 'GENE_SYMBOL')
 gene_id_symbol <- tx_to_gene[c('GENEID', 'GENE_SYMBOL')] %>% distinct()
 
 #Import counts
-txi <- tximport(salmon_files, type = "salmon", tx2gene = tx_to_gene)
+#Converting to gene symbol rather than gene id
+tx_to_symbol <- tx_to_gene[c('TXNAME', 'GENE_SYMBOL')]
+txi <- tximport(salmon_files, type = "salmon", tx2gene = tx_to_symbol)
 head(txi$counts)
 
 #Read in metadata
@@ -69,9 +71,7 @@ pca <- prcomp(t(assay(vsd)[select,]))
 loadings <- pca$rotation[, seq_len(2)]
 loadings %>% as.data.frame() %>% 
   rownames_to_column(var = 'GENEID') %>% 
-  dplyr::arrange((PC1)) %>% 
-  dplyr::left_join(gene_id_symbol, by = 'GENEID')
-
+  dplyr::arrange(desc(PC1))
 
 #DEG Analysis
 dds$group <- factor(dds$group, levels = c('M', 'Lo', 'Hi'))
