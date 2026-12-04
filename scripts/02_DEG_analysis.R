@@ -9,14 +9,6 @@ source('~/Documents/ÖverbyLab/chp_in_vitro/scripts/project_functions.R')
 dds <- readRDS('~/Documents/ÖverbyLab/chp_in_vitro/r_data/chp_dds.RDS') 
 vsd <- readRDS('~/Documents/ÖverbyLab/chp_in_vitro/r_data/chp_vsd.RDS') 
 
-#Get the tx to gene file that salmon outputs to convert transcripts to genes
-tx_to_gene <- read.delim("~/Documents/ÖverbyLab/chp_in_vitro/salmon_tx2gene.tsv",
-                         header=FALSE)
-
-colnames(tx_to_gene) = c('TXNAME', 'GENEID', 'GENE_SYMBOL')
-gene_id_symbol <- tx_to_gene[c('GENEID', 'GENE_SYMBOL')] %>% distinct()
-
-
 # - - - - - - - - - - - - - - - - - - 
 #### DEG analysis between groups ####
 # - - - - - - - - - - - - - - - - - - 
@@ -25,10 +17,7 @@ gene_id_symbol <- tx_to_gene[c('GENEID', 'GENE_SYMBOL')] %>% distinct()
 res_m_l <- results(dds, contrast = c('group', 'Lo', 'M'))
 
 sig_m_l <- res_m_l %>% as.data.frame() %>% 
-  dplyr::filter(padj < 0.05 & abs(log2FoldChange) > 1)
-
-sig_m_l %>% rownames_to_column(var = 'GENEID') %>% 
-  dplyr::left_join(gene_id_symbol, by = 'GENEID') %>% 
+  dplyr::filter(padj < 0.05 & abs(log2FoldChange) > 1) %>% 
   dplyr::arrange(padj)
 
 
@@ -109,7 +98,23 @@ isg_genes <- isgs[which(isgs %in% rownames(vsd))]
 plot_multiple_genes(vsd, isg_genes)
 plot_multiple_genes_mean(vsd, isg_genes)
 
-get_gene_results(res_m_h, gene_list = isg_genes)
-get_gene_results(res_h_l, gene_list = 'ISG20')
 
-plotCounts(dds, gene = 'ENSG00000119917.13', intgroup = 'group')
+# - - - - - - - - - - - - - - - - - - 
+#### Genes from pathway analysis ####
+# - - - - - - - - - - - - - - - - - - 
+
+plot_multiple_genes(vsd, gene_list = c('SERPINE1', 'SPP1'))
+plotcounts_box(dds, 'SERPINE1')
+
+res_m_h['SERPINE1',]
+
+plotcounts_box(dds, 'FUT7')
+
+
+# - - - - - - - - - - - - - - 
+#### Genes from papers ####
+# - - - - - - - - - - - - - - 
+
+#Flavivirus ns1 paper https://www.cell.com/cell-reports/fulltext/S2211-1247(19)30054-3
+plot_multiple_genes(vsd, gene_list = c('CTSL', 'HPSE', 'NEU1', 'NEU3', 'NEU4'))
+

@@ -62,6 +62,14 @@ plot_multiple_genes_mean <- function(vsd_dat, gene_list){
 }
 
 
-
+#Box plot of single gene from deseq2 object. Split by treatment group
+plotcounts_box <- function(dds_dat, gene_feature){
+  plotCounts(dds_dat, gene =gene_feature, intgroup = 'group', returnData = TRUE) %>% 
+    ggplot(aes(x = group, y = count)) +
+    geom_boxplot()+
+    geom_point()+
+    theme_classic()+
+    ggtitle(gene_feature)
+}
 
 
